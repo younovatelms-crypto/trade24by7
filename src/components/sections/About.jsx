@@ -1,7 +1,7 @@
 import about from "../../data/about.json";
-import testimonials from "../../data/testimonials.json";
 import Reveal from "../ui/Reveal";
 import Icon from "../ui/Icon";
+import TestimonialOrbit from "./TestimonialOrbit";
 
 export default function About() {
   return (
@@ -70,32 +70,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="relative py-24 bg-black bg-grid">
-        <div className="max-w-6xl mx-auto px-5 md:px-8">
-          <Reveal direction="up" className="text-center mb-14">
-            <p className="font-mono text-xs tracking-[0.3em] uppercase text-neon-cyan mb-4">
-              {testimonials.eyebrow}
-            </p>
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-              {testimonials.title}
-            </h2>
-          </Reveal>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {testimonials.items.map((t, i) => (
-              <Reveal key={t.name} direction={i % 2 === 0 ? "left" : "right"} delay={i * 0.08}>
-                <div className="h-full rounded-[14px] border border-[#1C1C1C] bg-white/[0.03] p-6 hover:border-neon-cyan/40 transition-colors">
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-red to-neon-purple flex items-center justify-center font-display font-bold text-sm text-white mb-4">
-                    {t.initials}
-                  </div>
-                  <p className="text-sm text-silver leading-relaxed mb-4">"{t.quote}"</p>
-                  <p className="text-xs font-mono text-silver-border">{t.name}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <TestimonialOrbit />
     </>
   );
 }

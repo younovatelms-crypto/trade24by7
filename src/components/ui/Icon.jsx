@@ -1,4 +1,4 @@
-import { FiCpu, FiCreditCard, FiActivity, FiShield, FiCloud } from "react-icons/fi";
+import { FiCpu, FiCreditCard, FiActivity, FiShield, FiCloud, FiLock, FiGlobe, FiZap } from "react-icons/fi";
 
 const map = {
   cpu: FiCpu,
@@ -6,6 +6,9 @@ const map = {
   activity: FiActivity,
   shield: FiShield,
   cloud: FiCloud,
+  lock: FiLock,
+  globe: FiGlobe,
+  zap: FiZap,
 };
 
 export default function Icon({ name, className = "" }) {
