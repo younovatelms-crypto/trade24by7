@@ -36,8 +36,8 @@ export default function TestimonialOrbit() {
         </h2>
       </div>
 
-      <div className="relative max-w-3xl mx-auto h-[26rem] sm:h-[30rem]" style={{ perspective: "1000px" }}>
-        {/* scattered background avatars */}
+      <div className="relative max-w-3xl mx-auto h-[22rem] sm:h-[30rem]" style={{ perspective: "1000px" }}>
+        {/* scattered background avatars — hidden on mobile to avoid crowding/clipping on narrow screens */}
         {items.map((t, i) => {
           if (i === active) return null;
           const pos = positions[i % positions.length];
@@ -45,7 +45,7 @@ export default function TestimonialOrbit() {
             <motion.button
               key={t.name}
               onClick={() => setActive(i)}
-              className="absolute rounded-full flex items-center justify-center font-display font-bold text-silver-light/70 bg-gradient-to-br from-graphite to-black border border-graphite hover:border-neon-cyan/50 transition-colors"
+              className="hidden sm:flex absolute rounded-full items-center justify-center font-display font-bold text-silver-light/70 bg-gradient-to-br from-graphite to-black border border-graphite hover:border-neon-cyan/50 transition-colors"
               style={{ top: pos.top, left: pos.left, width: pos.size, height: pos.size }}
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut" }}
@@ -56,6 +56,20 @@ export default function TestimonialOrbit() {
             </motion.button>
           );
         })}
+
+        {/* mobile-only dot selector, since scattered avatars are hidden below sm */}
+        <div className="flex sm:hidden justify-center gap-2 absolute top-0 inset-x-0">
+          {items.map((t, i) => (
+            <button
+              key={t.name}
+              onClick={() => setActive(i)}
+              aria-label={`Show testimonial from ${t.name}`}
+              className={`h-1.5 rounded-full transition-all ${
+                i === active ? "w-6 bg-brand-red" : "w-1.5 bg-graphite"
+              }`}
+            />
+          ))}
+        </div>
 
         {/* active center avatar + quote */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">

@@ -28,12 +28,19 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   background-color: var(--color-bg-primary);
   color: var(--color-silver-light);
   font-family: var(--font-body);
+  overflow-x: hidden;
+  width: 100%;
+}
+
+#root {
+  overflow-x: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -96,4 +103,26 @@ body {
 
 .animate-marquee-reverse {
   animation: marquee-right linear infinite;
+}
+
+/* hides scrollbar on the coin carousel track while keeping it scrollable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* bottom tab bar: respect iOS home-indicator / gesture area */
+.bottom-nav-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* reserve space at the bottom of the viewport on phones so the fixed
+   bottom nav never covers footer content or page content */
+@media (max-width: 1023px) {
+  .has-bottom-nav {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
 }

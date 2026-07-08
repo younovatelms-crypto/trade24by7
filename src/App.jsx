@@ -1,7 +1,10 @@
 import { Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import Navbar from "./components/sections/Navbar";
+import BottomNav from "./components/sections/BottomNav";
 import Footer from "./components/sections/Footer";
 import ScrollToTop from "./components/ui/ScrollToTop";
+import PageTransition from "./components/ui/PageTransition";
 
 import Home from "./pages/Home";
 import HowItWorksPage from "./pages/HowItWorksPage";
@@ -12,25 +15,28 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 
 export default function App() {
-  const { pathname } = useLocation();
-  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const location = useLocation();
+  const isAuthPage = location.pathname === "/login" || location.pathname === "/register";
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className={`min-h-screen bg-black overflow-x-hidden ${!isAuthPage ? "has-bottom-nav" : ""}`}>
       <ScrollToTop />
       {!isAuthPage && <Navbar />}
       <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/how-it-works" element={<HowItWorksPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/faq" element={<FaqPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Routes>
+        <AnimatePresence mode="wait" initial={false}>
+          <Routes location={location} key={location.pathname}>
+            <Route path="/" element={<PageTransition><Home /></PageTransition>} />
+            <Route path="/how-it-works" element={<PageTransition><HowItWorksPage /></PageTransition>} />
+            <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+            <Route path="/faq" element={<PageTransition><FaqPage /></PageTransition>} />
+            <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
+            <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
+            <Route path="/register" element={<PageTransition><Register /></PageTransition>} />
+          </Routes>
+        </AnimatePresence>
       </main>
       {!isAuthPage && <Footer />}
+      {!isAuthPage && <BottomNav />}
     </div>
   );
 }
