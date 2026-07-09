@@ -1,7 +1,21 @@
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 /**
- * A single small "coin" that orbits around the chip.
+ * ============================================================================
+ * ASSET PATHS — update these three to match your real files in /assets/coin
+ * ============================================================================
+ * MASCOT_SRC  → the main character/robot/chip image (front-and-center)
+ * COIN_SRC    → the small coin image used for every orbiting coin
+ * GROUND_SRC  → optional soft elliptical shadow under the mascot (screenshot
+ *               style). Leave null to fall back to a CSS-drawn shadow.
+ */
+const MASCOT_SRC = "/assets/coin/mascot.png";
+const COIN_SRC = "/assets/coin/coin.png";
+const GROUND_SRC = null; // e.g. "/assets/coin/ground-shadow.png"
+
+/**
+ * A single small coin image that orbits around the mascot.
  * It's rendered inside a rotating parent (the orbit) and counter-rotates
  * itself so the coin face stays upright while it travels, plus a gentle
  * vertical bob so the motion doesn't feel mechanically flat.
@@ -10,7 +24,9 @@ import { motion } from "framer-motion";
  * (0–50), so the orbit scales with the container at every breakpoint
  * instead of being pinned to a fixed pixel value.
  */
-function OrbitCoin({ radiusPct, size, duration, delay = 0, reverse = false, label = "C" }) {
+function OrbitCoin({ radiusPct, size, duration, delay = 0, reverse = false, src, glowRgb }) {
+  const [failed, setFailed] = useState(false);
+
   return (
     <motion.div
       className="absolute inset-0 flex items-start justify-center"
@@ -26,25 +42,47 @@ function OrbitCoin({ radiusPct, size, duration, delay = 0, reverse = false, labe
         <motion.div
           animate={{ rotate: reverse ? 360 : -360 }}
           transition={{ duration, repeat: Infinity, ease: "linear", delay }}
-          className="rounded-full flex items-center justify-center font-display font-black text-black"
+          className="rounded-full flex items-center justify-center"
           style={{
             width: size,
             height: size,
-            background: "linear-gradient(135deg, #E0E0E0, #7A7A7A 55%, #CCCCCC)",
-            boxShadow: "0 0 14px rgba(224,224,224,0.35), inset 0 0 6px rgba(0,0,0,0.4)",
-            fontSize: size * 0.42,
+            filter: `drop-shadow(0 0 8px rgba(${glowRgb},0.55))`,
           }}
         >
-          {label}
+          {!failed && src ? (
+            <img
+              src={src}
+              alt=""
+              className="w-full h-full object-contain select-none pointer-events-none"
+              draggable={false}
+              onError={() => setFailed(true)}
+            />
+          ) : (
+            // Fallback so the layout never breaks if the asset path is wrong
+            <div
+              className="w-full h-full rounded-full flex items-center justify-center font-display font-black text-black text-xs"
+              style={{ background: "linear-gradient(135deg, #FFD86B, #B8860B 55%, #FFE9A8)" }}
+            >
+              $
+            </div>
+          )}
         </motion.div>
       </motion.div>
     </motion.div>
   );
 }
 
-export default function ChipVisual() {
+/**
+ * glowRgb lets a parent (e.g. the Hero carousel) sync the mascot's pulse
+ * color to whatever accent is currently active, so the whole hero feels
+ * like one coordinated moment rather than a static visual next to
+ * changing text. Defaults to the brand red used elsewhere in the site.
+ */
+export default function ChipVisual({ glowRgb = "215,38,56" }) {
+  const [mascotFailed, setMascotFailed] = useState(false);
+
   return (
-    <div className="relative w-[min(80vw,20rem)] h-[min(80vw,20rem)] sm:w-96 sm:h-96 mx-auto">
+    <div className="relative w-[min(80vw,22rem)] h-[min(80vw,22rem)] sm:w-[26rem] sm:h-[26rem] mx-auto">
       {/* outer rotating ring */}
       <motion.svg
         viewBox="0 0 300 300"
@@ -66,29 +104,74 @@ export default function ChipVisual() {
         <circle cx="150" cy="150" r="100" fill="none" stroke="#00E8FF" strokeWidth="1" strokeDasharray="2 8" opacity="0.4" />
       </motion.svg>
 
-      {/* orbiting coins — radius is a % of the container so it scales responsively */}
-      <OrbitCoin radiusPct={47} size={26} duration={14} label="$" />
-      <OrbitCoin radiusPct={47} size={20} duration={20} delay={2} reverse label="C" />
-      <OrbitCoin radiusPct={40} size={16} duration={26} delay={5} label="¢" />
-      <OrbitCoin radiusPct={40} size={22} duration={17} delay={1} reverse label="$" />
+      {/* orbiting coin images — radius is a % of the container so it scales responsively */}
+      <OrbitCoin radiusPct={47} size={34} duration={14} src={COIN_SRC} glowRgb={glowRgb} />
+      <OrbitCoin radiusPct={47} size={26} duration={20} delay={2} reverse src={COIN_SRC} glowRgb={glowRgb} />
+      <OrbitCoin radiusPct={40} size={20} duration={26} delay={5} src={COIN_SRC} glowRgb={glowRgb} />
+      <OrbitCoin radiusPct={40} size={28} duration={17} delay={1} reverse src={COIN_SRC} glowRgb={glowRgb} />
 
-      {/* chip body */}
-      <div className="absolute inset-8 rounded-full bg-gradient-to-br from-[#1a1a1a] via-black to-[#0a0a0a] border-4 border-[#7A7A7A]/70 shadow-[0_0_60px_rgba(215,38,56,0.35)] flex items-center justify-center">
-        <div className="absolute inset-3 rounded-full border-2 border-dashed border-brand-red/40" />
-        <div className="text-center">
-          <div className="font-display font-black text-4xl sm:text-5xl text-white text-glow">CC</div>
-          <div className="font-mono text-xs tracking-[0.3em] text-brand-pink mt-1">$CCHIP</div>
-        </div>
-      </div>
-
-      {/* pulse glow */}
+      {/* mascot — floats gently, glow pulses with the active brand color */}
       <motion.div
-        className="absolute inset-8 rounded-full pointer-events-none"
+        className="absolute inset-10 flex items-center justify-center"
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <motion.div
+          className="relative w-full h-full flex items-center justify-center"
+          animate={{
+            filter: [
+              `drop-shadow(0 0 25px rgba(${glowRgb},0.35))`,
+              `drop-shadow(0 0 45px rgba(${glowRgb},0.55))`,
+              `drop-shadow(0 0 25px rgba(${glowRgb},0.35))`,
+            ],
+          }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        >
+          {!mascotFailed ? (
+            <img
+              src={MASCOT_SRC}
+              alt="CodeCroupier mascot"
+              className="w-[80%] h-[80%] object-contain select-none pointer-events-none"
+              draggable={false}
+              onError={() => setMascotFailed(true)}
+            />
+          ) : (
+            // Fallback to the original CSS chip if the image path isn't set yet
+            <div className="w-[75%] h-[75%] rounded-full bg-gradient-to-br from-[#1a1a1a] via-black to-[#0a0a0a] border-4 border-[#7A7A7A]/70 flex items-center justify-center">
+              <div className="absolute inset-3 rounded-full border-2 border-dashed border-brand-red/40" />
+              <div className="text-center">
+                <div className="font-display font-black text-4xl sm:text-5xl text-white text-glow">CodeCroupier</div>
+                <div className="font-mono text-xs tracking-[0.3em] text-brand-pink mt-1">$CCHIP</div>
+              </div>
+            </div>
+          )}
+        </motion.div>
+
+        {/* ground shadow beneath the mascot, screenshot-style */}
+        {GROUND_SRC ? (
+          <img
+            src={GROUND_SRC}
+            alt=""
+            className="absolute bottom-[6%] w-[55%] opacity-70 select-none pointer-events-none"
+            draggable={false}
+          />
+        ) : (
+          <motion.div
+            className="absolute bottom-[8%] w-[50%] h-6 rounded-full blur-md"
+            animate={{ backgroundColor: `rgba(${glowRgb},0.35)`, opacity: [0.5, 0.7, 0.5] }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
+      </motion.div>
+
+      {/* ambient pulse glow behind everything */}
+      <motion.div
+        className="absolute inset-10 rounded-full pointer-events-none -z-10"
         animate={{
           boxShadow: [
-            "0 0 20px 0 rgba(215,38,56,0.25)",
-            "0 0 45px 8px rgba(215,38,56,0.4)",
-            "0 0 20px 0 rgba(215,38,56,0.25)",
+            `0 0 20px 0 rgba(${glowRgb},0.25)`,
+            `0 0 45px 8px rgba(${glowRgb},0.4)`,
+            `0 0 20px 0 rgba(${glowRgb},0.25)`,
           ],
         }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}

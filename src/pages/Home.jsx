@@ -1,7 +1,7 @@
 import Hero from "../components/sections/Hero";
 import Features from "../components/sections/Features";
 import IconMarquee from "../components/sections/IconMarquee";
-import CoinShowcase from "../components/sections/CoinShowcase";
+import Featuresmarquee from "../components/sections/Featuresmarquee";
 import HowItWorks from "../components/sections/HowItWorks";
 import ActivityTicker from "../components/sections/ActivityTicker";
 import OddsSplit from "../components/sections/OddsSplit";
@@ -14,7 +14,8 @@ export default function Home() {
       <Hero />
       <Features />
       <IconMarquee />
-      <CoinShowcase />
+      {/*   <CoinShowcase /> */}
+     <Featuresmarquee />
       <HowItWorks />
       <ActivityTicker />
       <OddsSplit />
