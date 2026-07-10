@@ -124,7 +124,7 @@ function OddsRings() {
             "conic-gradient(from 0deg, #D72638, #9A00FF, #00E8FF, #D72638)",
         }}
       >
-        <div className="w-full h-full rounded-full bg-gradient-to-br from-[#151515] via-black to-[#0a0a0a] flex flex-col items-center justify-center text-center px-4">
+        <div className="w-full h-full rounded-full bg-gradient-to-br from-[#0B2447] via-black to-[#030B1A] flex flex-col items-center justify-center text-center px-4">
           <motion.span
             className="font-display font-black text-lg sm:text-xl text-white leading-tight"
             animate={{

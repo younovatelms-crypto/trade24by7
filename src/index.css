@@ -6,9 +6,14 @@
   --font-body: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
-  --color-bg-primary: #000000;
-  --color-bg-coal: #0A0A0A;
-  --color-bg-panel: #111111;
+  /* Overriding Tailwind's built-in "black" swaps every bg-black / from-black /
+     via-black / to-black / border-black / text-black utility (including their
+     /opacity variants) to this navy tone, sitewide, with no per-component edits. */
+  --color-black: #030B1A;
+
+  --color-bg-primary: #04152D;
+  --color-bg-coal: #071B38;
+  --color-bg-panel: #0B2447;
 
   --color-brand-red: #D72638;
   --color-brand-crimson: #A20821;
@@ -16,8 +21,8 @@
 
   --color-silver: #CCCCCC;
   --color-silver-light: #E0E0E0;
-  --color-silver-border: #7A7A7A;
-  --color-graphite: #2A2A2A;
+  --color-silver-border: #7A8AA5;
+  --color-graphite: #16294A;
 
   --color-neon-purple: #9A00FF;
   --color-neon-cyan: #00E8FF;
@@ -56,10 +61,10 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0A0A0A;
+  background: #071B38;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A2A2A;
+  background: #1B3A63;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {

@@ -1,16 +1,28 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
 
 /**
  * ============================================================================
- * ASSET PATHS — update these three to match your real files in /assets/coin
+ * MASCOT CAROUSEL — the 3 attached mascot artworks, auto-advancing.
+ * Swap these paths for your own files in /public/assets/mascot-carousel/
+ * if you want to change the artwork later.
  * ============================================================================
- * MASCOT_SRC  → the main character/robot/chip image (front-and-center)
+ */
+const CAROUSEL_IMAGES = [
+  "/assets/mascot-carousel/mascot-01.jpg",
+  "/assets/mascot-carousel/mascot-02.jpg",
+  "/assets/mascot-carousel/mascot-03.jpg",
+];
+const CAROUSEL_INTERVAL = 3200; // ms between auto-advances
+
+/**
+ * ============================================================================
+ * ASSET PATHS — update these to match your real files in /assets/coin
+ * ============================================================================
  * COIN_SRC    → the small coin image used for every orbiting coin
  * GROUND_SRC  → optional soft elliptical shadow under the mascot (screenshot
  *               style). Leave null to fall back to a CSS-drawn shadow.
  */
-const MASCOT_SRC = "/assets/coin/mascot.png";
 const COIN_SRC = "/assets/coin/coin.png";
 const GROUND_SRC = null; // e.g. "/assets/coin/ground-shadow.png"
 
@@ -73,14 +85,86 @@ function OrbitCoin({ radiusPct, size, duration, delay = 0, reverse = false, src,
 }
 
 /**
+ * Auto-advancing image carousel for the 3 mascot artworks. Each slide slides
+ * in from the right and exits to the left, so the sequence reads left-to-
+ * right over time — this replaces the old single static/rotating mascot
+ * image, while everything else (orbit rings, orbiting coins, glow pulse)
+ * keeps working exactly as before.
+ */
+function MascotCarousel() {
+  const [index, setIndex] = useState(0);
+  const [failedSrcs, setFailedSrcs] = useState({});
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIndex((i) => (i + 1) % CAROUSEL_IMAGES.length);
+    }, CAROUSEL_INTERVAL);
+    return () => clearInterval(timer);
+  }, []);
+
+  const src = CAROUSEL_IMAGES[index];
+  const failed = failedSrcs[src];
+
+  return (
+    <div className="relative w-full h-full overflow-hidden rounded-full">
+      <AnimatePresence initial={false} mode="popLayout">
+        {!failed ? (
+          <motion.img
+            key={src}
+            src={src}
+            alt="CodeCroupier mascot"
+            initial={{ x: "100%", opacity: 0 }}
+            animate={{ x: "0%", opacity: 1 }}
+            exit={{ x: "-100%", opacity: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 w-full h-full object-contain select-none pointer-events-none"
+            draggable={false}
+            onError={() =>
+              setFailedSrcs((prev) => ({ ...prev, [src]: true }))
+            }
+          />
+        ) : (
+          // Fallback to the original CSS chip if this slide's asset is missing
+          <motion.div
+            key={`${src}-fallback`}
+            initial={{ x: "100%", opacity: 0 }}
+            animate={{ x: "0%", opacity: 1 }}
+            exit={{ x: "-100%", opacity: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0B2447] via-black to-[#030B1A] border-4 border-silver-border/70 flex items-center justify-center"
+          >
+            <div className="absolute inset-3 rounded-full border-2 border-dashed border-brand-red/40" />
+            <div className="text-center">
+              <div className="font-display font-black text-4xl sm:text-5xl text-white text-glow">CodeCroupier</div>
+              <div className="font-mono text-xs tracking-[0.3em] text-brand-pink mt-1">$CCHIP</div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* slide indicator dots, same visual language as the Hero carousel */}
+      <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+        {CAROUSEL_IMAGES.map((s, i) => (
+          <span
+            key={s}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              i === index ? "w-5 bg-white/90" : "w-1.5 bg-white/30"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+/**
  * glowRgb lets a parent (e.g. the Hero carousel) sync the mascot's pulse
  * color to whatever accent is currently active, so the whole hero feels
  * like one coordinated moment rather than a static visual next to
  * changing text. Defaults to the brand red used elsewhere in the site.
  */
 export default function ChipVisual({ glowRgb = "215,38,56" }) {
-  const [mascotFailed, setMascotFailed] = useState(false);
-
   return (
     <div className="relative w-[min(80vw,22rem)] h-[min(80vw,22rem)] sm:w-[26rem] sm:h-[26rem] mx-auto">
       {/* outer rotating ring */}
@@ -127,24 +211,10 @@ export default function ChipVisual({ glowRgb = "215,38,56" }) {
           }}
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         >
-          {!mascotFailed ? (
-            <img
-              src={MASCOT_SRC}
-              alt="CodeCroupier mascot"
-              className="w-[80%] h-[80%] object-contain select-none pointer-events-none"
-              draggable={false}
-              onError={() => setMascotFailed(true)}
-            />
-          ) : (
-            // Fallback to the original CSS chip if the image path isn't set yet
-            <div className="w-[75%] h-[75%] rounded-full bg-gradient-to-br from-[#1a1a1a] via-black to-[#0a0a0a] border-4 border-[#7A7A7A]/70 flex items-center justify-center">
-              <div className="absolute inset-3 rounded-full border-2 border-dashed border-brand-red/40" />
-              <div className="text-center">
-                <div className="font-display font-black text-4xl sm:text-5xl text-white text-glow">CodeCroupier</div>
-                <div className="font-mono text-xs tracking-[0.3em] text-brand-pink mt-1">$CCHIP</div>
-              </div>
-            </div>
-          )}
+          {/* the 3 attached mascot artworks cycle here automatically */}
+          <div className="relative w-[80%] h-[80%]">
+            <MascotCarousel />
+          </div>
         </motion.div>
 
         {/* ground shadow beneath the mascot, screenshot-style */}
